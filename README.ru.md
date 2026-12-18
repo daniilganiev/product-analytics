@@ -2,7 +2,9 @@
 
 [English](README.md) · **Русский**
 
-[![Dashboard](https://img.shields.io/badge/дашборд-онлайн-257de0)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html)
+[![Кейс по продуктовой аналитике: retention первого месяца 0,48 %](docs/cover.ru.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html)
+
+[![Dashboard](https://img.shields.io/badge/дашборд-онлайн-7d8bff)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html)
 
 Пет-проект по продуктовой аналитике на публичных данных. Два блока:
 
@@ -26,19 +28,21 @@
 | Вредит ли опоздание доставки? | Отзывов 1–2★ **61 %** при опоздании против **9 %** в срок (χ², p < 0,001) | Сильная связь; причинность проверять экспериментом |
 | Выкатывать новую страницу? | Lift **−1,3 %**, p = 0,19, MDE 2,8 % | **Нет.** См. [меморандум](ab/memo.md) |
 
-## Графики
+## Дашборд
 
-![Retention](reports/charts/ru/cohort_retention.png)
+Интерактивный: подсказки при наведении, переключатель RU/EN. [Открыть дашборд](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html). Клик по скриншоту открывает эту вкладку.
 
-![Воронка](reports/charts/ru/order_funnel.png)
+**Обзор:** выручка, ARPU и средний чек по месяцам
 
-![LTV](reports/charts/ru/ltv_curves.png)
+[![Вкладка «Обзор»](docs/screens/ru/overview.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html#overview)
 
-![Доставка и отзывы](reports/charts/ru/delivery_vs_review.png)
+**Удержание:** тепловая карта когорт, воронка заказа, накопительный LTV
 
-![A/B](reports/charts/ru/ab_ci.png)
+[![Вкладка «Удержание»](docs/screens/ru/retention.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html#retention)
 
-Остальные графики (KPI по месяцам, конверсия A/B по дням) — на [дашборде](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html).
+**Гипотезы и A/B:** опоздание доставки и отзывы, конверсия по дням, доверительные интервалы, решение
+
+[![Вкладка «Гипотезы и A/B»](docs/screens/ru/ab.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html#ab)
 
 ## Что внутри
 
@@ -56,7 +60,12 @@ ab/
 scripts/
   download_data.sh          скачать данные
   run_sql.py                прогнать SQL в DuckDB → reports/*.csv
-  build_dashboard.py        графики (EN и RU) и дашборды
+  build_dashboard.py        PNG-графики и интерактивные дашборды (EN и RU)
+  dashboard_template.html   вёрстка, стили и код графиков дашборда
+  export_datalens.py        выгрузки CSV для Yandex DataLens → datalens/
+  cover.html                обложка репозитория (рендер 1280×640)
+reports/                    результаты запросов, графики, дашборды
+docs/                       обложка и скриншоты дашборда для README
 ```
 
 SQL написан для DuckDB на стандартных CTE и оконных функциях и переносится в PostgreSQL почти без правок

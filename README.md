@@ -2,7 +2,9 @@
 
 **English** · [Русский](README.ru.md)
 
-[![Dashboard](https://img.shields.io/badge/dashboard-live-257de0)](https://daniilganiev.github.io/product-analytics/)
+[![Product analytics case study: month-1 retention 0.48%](docs/cover.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.html)
+
+[![Dashboard](https://img.shields.io/badge/dashboard-live-7d8bff)](https://daniilganiev.github.io/product-analytics/)
 ![SQL](https://img.shields.io/badge/SQL-DuckDB%20%7C%20PostgreSQL--compatible-4a4a4a)
 ![Python](https://img.shields.io/badge/Python-pandas%20%C2%B7%20SciPy%20%C2%B7%20statsmodels-4a4a4a)
 
@@ -27,19 +29,21 @@ An end-to-end product analytics project on public data:
 | Does late delivery hurt? | **61%** of reviews are 1–2★ when late vs **9%** on time (χ², p < 0.001) | Strong association; causality needs an experiment |
 | Ship the new landing page? | Lift **−1.3%**, p = 0.19, MDE 2.8% | **No.** See the [decision memo](ab/memo.md) |
 
-## Charts
+## Dashboard
 
-![Cohort retention](reports/charts/en/cohort_retention.png)
+Interactive, with hover tooltips and a RU/EN switch: [open the live dashboard](https://daniilganiev.github.io/product-analytics/reports/dashboard.html). Click a screenshot to open that tab.
 
-![Order funnel](reports/charts/en/order_funnel.png)
+**Overview:** monthly revenue, ARPU and average order value
 
-![LTV curves](reports/charts/en/ltv_curves.png)
+[![Overview tab](docs/screens/en/overview.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.html#overview)
 
-![Delivery vs reviews](reports/charts/en/delivery_vs_review.png)
+**Retention:** cohort heatmap, order funnel, cumulative LTV
 
-![A/B confidence intervals](reports/charts/en/ab_ci.png)
+[![Retention tab](docs/screens/en/retention.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.html#retention)
 
-More charts (monthly KPIs, daily A/B conversion) are on the [dashboard](https://daniilganiev.github.io/product-analytics/).
+**Hypotheses & A/B:** delivery delays vs reviews, daily conversion, confidence intervals, decision
+
+[![Hypotheses and A/B tab](docs/screens/en/ab.png)](https://daniilganiev.github.io/product-analytics/reports/dashboard.html#ab)
 
 ## What's inside
 
@@ -57,8 +61,12 @@ ab/
 scripts/
   download_data.sh          fetch the public datasets
   run_sql.py                run SQL in DuckDB → reports/*.csv
-  build_dashboard.py        charts (EN + RU) and static dashboards
+  build_dashboard.py        static PNG charts and the interactive dashboards (EN + RU)
+  dashboard_template.html   dashboard layout, styles and chart code
+  export_datalens.py        CSV extracts for Yandex DataLens → datalens/
+  cover.html                repository cover (render at 1280×640)
 reports/                    query results, charts, dashboards
+docs/                       cover and dashboard screenshots for this README
 ```
 
 SQL uses standard CTEs and window functions and ports to PostgreSQL almost as-is

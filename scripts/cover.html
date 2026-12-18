@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover</title>
+<!-- Repository cover, 1280×640. Render: open cover.html (EN) or cover.html?lang=ru at 1280×640 and screenshot. -->
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 640px; overflow: hidden; }
+body {
+  font-family: "Onest", system-ui, sans-serif; color: #f1efff; position: relative;
+  background:
+    radial-gradient(760px 420px at 92% -10%, rgba(125, 139, 255, .42) 0%, transparent 60%),
+    radial-gradient(620px 420px at -8% 30%, rgba(242, 80, 154, .30) 0%, transparent 58%),
+    radial-gradient(640px 360px at 55% 120%, rgba(0, 220, 200, .16) 0%, transparent 60%),
+    #120d2e;
+}
+.page { position: absolute; inset: 64px 72px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; gap: 48px; }
+.left { display: flex; flex-direction: column; }
+.kicker { font: 600 18px/1 "Unbounded", sans-serif; color: #a9a4cf; letter-spacing: .01em; }
+h1 { font: 600 40px/1.15 "Unbounded", sans-serif; letter-spacing: -.015em; margin-top: 26px; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.chips span { font: 500 15.5px/1 "Onest", sans-serif; padding: 10px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(190, 200, 255, .22); color: #e4e1ff; }
+.url { margin-top: 26px; font-size: 17px; color: #a9a4cf; }
+.right { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; position: relative; }
+.num { font: 800 116px/1 "Unbounded", sans-serif; letter-spacing: -.045em; padding: .04em .02em .16em; margin-bottom: -.16em;
+  background: linear-gradient(100deg, #9fe8ff 0%, #c7b5ff 24%, #ffffff 44%, #ffb3dc 64%, #a6fff0 86%, #d9d2ff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 12px 28px rgba(125, 139, 255, .3)); }
+.cap { font-size: 20px; color: #c9c5ea; margin-top: 10px; max-width: 360px; }
+.stats { margin-top: 34px; display: grid; gap: 10px; font-size: 18px; color: #a9a4cf; }
+.stats b { color: #f1efff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.spark { position: absolute; color: #fff; }
+.spark.a { width: 40px; height: 40px; top: 40px; right: -10px; }
+.spark.b { width: 22px; height: 22px; top: 150px; left: 6px; color: #7d8bff; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="left">
+    <div class="kicker" data-k="kicker"></div>
+    <h1 data-k="h1"></h1>
+    <div class="chips" id="chips"></div>
+    <div class="url">github.com/daniilganiev/product-analytics</div>
+  </div>
+  <div class="right">
+    <svg class="spark a" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
+    <svg class="spark b" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
+    <div class="num" data-k="num"></div>
+    <div class="cap" data-k="cap"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div>
+<script>
+const T = {
+  en: { kicker: "Product analytics case study", h1: "The marketplace grows on new buyers, and almost nobody comes back",
+        num: "0.48%", cap: "of buyers order again in the month after their first purchase",
+        stats: ["<b>99k</b> orders, Olist e-commerce", "<b>290k</b> users in an A/B test", "<b>61%</b> vs <b>9%</b> bad reviews, late vs on time"],
+        chips: ["SQL", "Python", "A/B testing", "Cohort retention", "Funnel", "LTV"] },
+  ru: { kicker: "Кейс по продуктовой аналитике", h1: "Маркетплейс растёт за счёт новых покупателей, а старые не возвращаются",
+        num: "0,48%", cap: "покупателей возвращаются через месяц после первой покупки",
+        stats: ["<b>99 тыс.</b> заказов маркетплейса Olist", "<b>290 тыс.</b> пользователей в A/B-тесте", "<b>61%</b> против <b>9%</b> плохих отзывов при опоздании"],
+        chips: ["SQL", "Python", "A/B-тесты", "Retention", "Воронка", "LTV"] },
+};
+const lang = new URLSearchParams(location.search).get("lang") === "ru" ? "ru" : "en";
+const t = T[lang];
+document.documentElement.lang = lang;
+document.querySelectorAll("[data-k]").forEach(el => { el.textContent = t[el.dataset.k]; });
+document.getElementById("stats").innerHTML = t.stats.map(s => `<div>${s}</div>`).join("");
+document.getElementById("chips").innerHTML = t.chips.map(s => `<span>${s}</span>`).join("");
+</script>
+</body>
+</html>

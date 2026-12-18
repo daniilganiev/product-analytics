@@ -85,4 +85,4 @@ python scripts/build_dashboard.py
 - Olist: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
 - A/B-тест: учебный датасет Udacity «Analyze A/B Test Results».
 
-Файлы данных в репозитории не хранятся, их скачивает `scripts/download_data.sh`.
+Сырые данные в репозитории не хранятся, их скачивает `scripts/download_data.sh`. Готовые выгрузки CSV для BI лежат в [`datalens/`](datalens/README.md).

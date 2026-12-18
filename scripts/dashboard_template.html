@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, sans-serif;
+  --bg: #120d2e;
+  --panel: rgba(255, 255, 255, .05);
+  --panel-edge: rgba(190, 200, 255, .2);
+  --panel-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 24px 50px -28px rgba(0, 0, 0, .8);
+  --ink: #f1efff;
+  --ink-2: #a9a4cf;
+  --grid: rgba(241, 239, 255, .09);
+  --axis: rgba(241, 239, 255, .22);
+  --s1: #7d8bff;
+  --s2: #f2509a;
+  --neutral: #8a86a8;
+  --ramp-lo: #221b4d;
+  --ramp-hi: #a9b2ff;
+  --chip: rgba(125, 139, 255, .16);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--ink); font: 400 15px/1.55 var(--font-body); min-height: 100vh;
+  background:
+    radial-gradient(1000px 520px at 90% -15%, rgba(125, 139, 255, .35) 0%, transparent 60%),
+    radial-gradient(800px 480px at -15% 25%, rgba(242, 80, 154, .26) 0%, transparent 55%),
+    radial-gradient(700px 420px at 50% 115%, rgba(0, 220, 200, .12) 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: var(--ink); text-decoration-color: var(--s1); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--s2); }
+:focus-visible { outline: 2px solid var(--s2); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 36px 32px 72px; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.brand { font: 600 13px/1.3 var(--font-display); letter-spacing: .02em; color: var(--ink-2); text-decoration: none; }
+.lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel);
+  border: 1px solid var(--panel-edge); box-shadow: var(--panel-shadow); }
+.lang a, .lang span { font: 500 13px/1 var(--font-body); color: var(--ink-2); padding: 8px 14px; border-radius: 999px;
+  text-decoration: none; }
+.lang span { background: var(--s1); color: #fff; }
+.lang a:hover { color: var(--ink); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: end; margin: 52px 0 36px; }
+.hero h1 { font: 600 clamp(24px, 2.5vw, 32px)/1.18 var(--font-display); margin: 0 0 16px; letter-spacing: -.01em;
+  max-width: 22ch; text-wrap: balance; }
+.hero p { margin: 0; color: var(--ink-2); max-width: 54ch; }
+.big { position: relative; justify-self: end; text-align: right; }
+.big .num {
+  display: inline-block; font: 800 clamp(76px, 10vw, 136px)/1 var(--font-display); letter-spacing: -.04em;
+  padding: .04em .02em .16em; margin-bottom: -.16em;
+  background: linear-gradient(100deg, #9fe8ff 0%, #c7b5ff 22%, #ffffff 40%, #ffb3dc 58%, #a6fff0 78%, #d9d2ff 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 10px 24px rgba(125, 139, 255, .25));
+  animation: shimmer 9s ease-in-out infinite alternate;
+}
+.big .cap { margin-top: 12px; color: var(--ink-2); max-width: 30ch; margin-left: auto; }
+.spark { position: absolute; color: #fff; }
+.spark.a { width: 30px; height: 30px; top: -16px; right: -6px; }
+.spark.b { width: 18px; height: 18px; top: 8px; left: -22px; color: var(--s1); }
+@keyframes shimmer { to { background-position: 100% 0; } }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
+.kpi { padding: 18px 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-shadow); backdrop-filter: blur(14px); }
+.kpi .v { font: 600 26px/1.1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .k { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.tabs button { font: 500 14px/1 var(--font-body); color: var(--ink-2); background: none; border: 1px solid transparent;
+  padding: 11px 18px; border-radius: 999px; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); background: var(--chip); border-color: var(--panel-edge); }
+[role="tabpanel"][hidden] { display: none; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; }
+.grid + .grid { margin-top: 16px; }
+.grid.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.stack .card { flex: 1; }
+.card { padding: 24px 24px 20px; border-radius: 28px; background: var(--panel); border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-shadow); backdrop-filter: blur(14px); display: flex; flex-direction: column; min-width: 0; }
+.card h2 { font: 600 17px/1.3 var(--font-display); margin: 0 0 6px; text-wrap: balance; }
+.card .sub { margin: 0 0 16px; font-size: 13.5px; color: var(--ink-2); }
+.card .note { margin: 16px 0 0; font-size: 14px; color: var(--ink-2); max-width: 68ch; }
+.card .note b { color: var(--ink); font-weight: 600; }
+.card .src { margin-top: auto; padding-top: 14px; font-size: 12.5px; color: var(--ink-2); }
+.card .src a { color: var(--ink-2); }
+.chart { position: relative; width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -4px 0 10px; font-size: 12.5px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+svg text { font-family: var(--font-body); }
+.ax text { fill: var(--ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ax line.g { stroke: var(--grid); }
+.ax line.base { stroke: var(--axis); }
+.lbl { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lbl.dim { fill: var(--ink-2); }
+.hit { fill: transparent; cursor: default; }
+.mark { transition: opacity .15s; }
+.dimmed .mark { opacity: .45; }
+.dimmed .mark.on { opacity: 1; }
+.xhair { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+
+.hm-scroll { overflow-x: auto; }
+.hm { display: grid; grid-template-columns: 64px repeat(12, minmax(24px, 1fr)); gap: 2px; font-size: 11.5px;
+  font-variant-numeric: tabular-nums; min-width: 420px; }
+.hm .rl, .hm .cl { color: var(--ink-2); display: flex; align-items: center; }
+.hm .cl { justify-content: center; padding-bottom: 4px; }
+.hm .cell { height: 25px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; }
+.hm .cell:hover { outline: 2px solid var(--s2); }
+.hm-legend { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+.hm-legend .bar { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ramp-lo), var(--ramp-hi)); }
+.hm-x { margin-top: 6px; font-size: 12px; color: var(--ink-2); padding-left: 66px; }
+
+.verdict { font: 800 clamp(26px, 2.6vw, 34px)/1.1 var(--font-display); letter-spacing: -.02em; margin: 6px 0 14px;
+  background: linear-gradient(100deg, #ffb3dc, #f2509a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-bottom: .1em; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+#tip { position: fixed; pointer-events: none; z-index: 10; padding: 10px 12px; border-radius: 12px; font-size: 13px;
+  background: #f1efff; color: #120d2e; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .6); opacity: 0;
+  transition: opacity .12s; max-width: 260px; font-variant-numeric: tabular-nums; }
+#tip b { display: block; font-weight: 600; margin-bottom: 2px; }
+#tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+footer { margin-top: 48px; color: var(--ink-2); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+.hero .big, .kpis { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.kpis { animation-delay: .15s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero .big, .kpis, .big .num { animation: none; }
+}
+@media (max-width: 900px) {
+  .wrap { padding: 24px 18px 56px; }
+  .hero { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
+  .big { justify-self: start; text-align: left; }
+  .big .cap { margin-left: 0; }
+  .spark.b { left: auto; right: 8px; top: auto; bottom: 64px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid, .grid.even { grid-template-columns: 1fr; }
+  .card { padding: 20px 16px 16px; border-radius: 22px; }
+}
+@media (max-width: 420px) {
+  .kpi .v { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="__REPO__">__BRAND__</a>
+    <nav class="lang" aria-label="Language">__LANGSWITCH__</nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 id="h1"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="big">
+      <svg class="spark a" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
+      <svg class="spark b" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg>
+      <div class="num" id="heroNum"></div>
+      <div class="cap" id="heroCap"></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <section role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+    <div class="grid">
+      <article class="card"><h2 data-t="rev_t"></h2><p class="sub" data-t="rev_s"></p><div class="chart" id="c-rev"></div>
+        <p class="note" data-t="rev_n"></p><p class="src"><a href="04_monthly_kpi.csv" data-t="csv"></a></p></article>
+      <article class="card"><h2 data-t="arpu_t"></h2><p class="sub" data-t="arpu_s"></p><div class="legend" id="l-arpu"></div><div class="chart" id="c-arpu"></div>
+        <p class="note" data-t="arpu_n"></p><p class="src"><a href="04_monthly_kpi.csv" data-t="csv"></a></p></article>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-retention" aria-labelledby="t-retention" hidden>
+    <div class="grid">
+      <article class="card"><h2 data-t="ret_t"></h2><p class="sub" data-t="ret_s"></p>
+        <div class="hm-scroll"><div class="hm" id="hm"></div></div><div class="hm-x" data-t="ret_x"></div>
+        <div class="hm-legend"><span>0%</span><span class="bar"></span><span id="hmMax"></span></div>
+        <p class="note" data-t="ret_n"></p><p class="src"><a href="01_cohort_retention.csv" data-t="csv"></a></p></article>
+      <div class="stack">
+        <article class="card"><h2 data-t="fun_t"></h2><p class="sub" data-t="fun_s"></p><div class="chart" id="c-fun"></div>
+          <p class="note" data-t="fun_n"></p><p class="src"><a href="02_order_funnel.csv" data-t="csv"></a></p></article>
+        <article class="card"><h2 data-t="ltv_t"></h2><p class="sub" data-t="ltv_s"></p><div class="chart" id="c-ltv"></div>
+          <p class="note" data-t="ltv_n"></p><p class="src"><a href="03_ltv_arpu.csv" data-t="csv"></a></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-ab" aria-labelledby="t-ab" hidden>
+    <div class="grid even">
+      <article class="card"><h2 data-t="del_t"></h2><p class="sub" data-t="del_s"></p><div class="chart" id="c-del"></div>
+        <p class="note" data-t="del_n"></p><p class="src"><a href="05_delivery_vs_review.csv" data-t="csv"></a></p></article>
+      <article class="card"><h2 data-t="day_t"></h2><p class="sub" data-t="day_s"></p><div class="legend" id="l-day"></div><div class="chart" id="c-day"></div>
+        <p class="note" data-t="day_n"></p><p class="src"><a href="ab_by_day.csv" data-t="csv"></a></p></article>
+    </div>
+    <div class="grid">
+      <article class="card"><h2 data-t="ci_t"></h2><p class="sub" data-t="ci_s"></p><div class="chart" id="c-ci"></div>
+        <p class="note" data-t="ci_n"></p><p class="src"><a href="ab_results.json" data-t="json"></a></p></article>
+      <article class="card"><h2 data-t="dec_t"></h2><div class="verdict" data-t="dec_v"></div><dl class="facts" id="facts"></dl>
+        <p class="src"><a href="__REPO__/blob/main/ab/memo.md" data-t="memo"></a></p></article>
+    </div>
+  </section>
+
+  <footer><span data-t="foot"></span><a href="__REPO__">github.com/daniilganiev/product-analytics</a></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+const D = __DATA__;
+const T = __I18N__;
+const LOC = document.documentElement.lang === "ru" ? "ru-RU" : "en-US";
+const NS = "http://www.w3.org/2000/svg";
+const css = getComputedStyle(document.documentElement);
+const C = name => css.getPropertyValue(name).trim();
+
+const num = (v, d = 0) => v.toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 1) => num(v * 100, d) + "%";
+const money = (v, d = 0) => "R$ " + num(v, d);
+const MONTHS = LOC === "ru-RU"
+  ? ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+  : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthLabel = s => { const [y, m] = s.split("-").map(Number); return `${MONTHS[m - 1]} ’${String(y).slice(2)}`; };
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+/* text */
+document.title = T.title;
+document.getElementById("h1").textContent = T.h1;
+document.getElementById("lead").textContent = T.lead;
+document.getElementById("heroNum").textContent = pct(D.m1, 2);
+document.getElementById("heroCap").textContent = T.hero_cap;
+document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = fill(T[el.dataset.t], D.fmt); });
+document.getElementById("kpis").innerHTML = T.kpis.map(([v, k]) =>
+  `<div class="kpi"><div class="v">${fill(v, D.fmt)}</div><div class="k">${fill(k, D.fmt)}</div></div>`).join("");
+document.getElementById("facts").innerHTML = T.facts.map(([k, v]) => `<dt>${k}</dt><dd>${fill(v, D.fmt)}</dd>`).join("");
+
+/* tooltip */
+const tip = document.getElementById("tip");
+const showTip = (e, html) => {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+};
+const hideTip = () => { tip.style.opacity = 0; };
+const sw = c => `<i style="background:${c}"></i>`;
+
+/* svg helpers */
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const frame = (host, h, m) => {
+  host.innerHTML = "";
+  const w = host.clientWidth;
+  const s = el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img" }, host);
+  return { s, w, h, iw: w - m.l - m.r, ih: h - m.t - m.b, m };
+};
+const niceScale = (v, n = 4) => {           // round step (1, 2, 2.5, 5 × 10^k) and a max that is a whole number of steps
+  const raw = v / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw);
+  return { max: Math.ceil(v / step) * step, ticks: Math.ceil(v / step) };
+};
+const yAxis = (f, lo, hi, ticks, fmt) => {
+  ticks = Math.max(1, ticks);
+  const g = el("g", { class: "ax" }, f.s);
+  for (let i = 0; i <= ticks; i++) {
+    const v = lo + (hi - lo) * i / ticks, y = f.m.t + f.ih - (v - lo) / (hi - lo) * f.ih;
+    el("line", { class: i === 0 ? "base" : "g", x1: f.m.l, x2: f.m.l + f.iw, y1: y, y2: y }, g);
+    el("text", { x: f.m.l - 8, y: y + 4, "text-anchor": "end" }, g).textContent = fmt(v);
+  }
+};
+const xLabels = (f, labels, xOf, every) => {
+  const g = el("g", { class: "ax" }, f.s);
+  labels.forEach((l, i) => { if (i % every === 0)
+    el("text", { x: xOf(i), y: f.h - 6, "text-anchor": "middle" }, g).textContent = l; });
+};
+const barPath = (x, y, w, h, r) => {          // rounded at the data end, square at the baseline
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+};
+const hBarPath = (x, y, w, h, r) => {
+  r = Math.min(r, h / 2, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+};
+
+/* charts */
+function revenue() {
+  const host = document.getElementById("c-rev"), M = D.monthly;
+  const f = frame(host, 260, { t: 12, r: 8, b: 26, l: 52 });
+  const { max, ticks } = niceScale(Math.max(...M.map(d => d.revenue)));
+  yAxis(f, 0, max, ticks, v => num(v / 1e6, 1) + (LOC === "ru-RU" ? " млн" : "M"));
+  const step = f.iw / M.length, bw = Math.max(4, step - 2);
+  const g = el("g", {}, f.s);
+  M.forEach((d, i) => {
+    const h = d.revenue / max * f.ih, x = f.m.l + i * step + (step - bw) / 2;
+    const p = el("path", { class: "mark", d: barPath(x, f.m.t + f.ih - h, bw, h, 4), fill: C("--s1") }, g);
+    const hit = el("rect", { class: "hit", x: f.m.l + i * step, y: f.m.t, width: step, height: f.ih }, g);
+    hit.onmousemove = e => { g.classList.add("dimmed"); p.classList.add("on");
+      showTip(e, `<b>${monthLabel(d.month)}</b>${money(d.revenue)}<br>${num(d.orders)} ${T.u_orders}<br>${pct(d.new_share, 1)} ${T.u_new}`); };
+    hit.onmouseleave = () => { g.classList.remove("dimmed"); p.classList.remove("on"); hideTip(); };
+  });
+  xLabels(f, M.map(d => monthLabel(d.month)), i => f.m.l + i * step + step / 2, f.iw < 520 ? 6 : 3);
+}
+
+function lineChart(hostId, h, xs, series, yFmt, tipTitle, opts = {}) {
+  const host = document.getElementById(hostId);
+  const f = frame(host, h, { t: 14, r: opts.r ?? 16, b: 26, l: opts.l ?? 52 });
+  const all = series.flatMap(s => s.values.filter(v => v != null));
+  const lo = opts.min ?? 0, sc = niceScale(Math.max(...all) - lo), hi = opts.max ?? lo + sc.max;
+  yAxis(f, lo, hi, opts.ticks ?? (opts.max != null ? 4 : sc.ticks), yFmt);
+  const n = Math.max(...series.map(s => s.values.length));
+  const xOf = i => f.m.l + (n === 1 ? f.iw / 2 : i / (n - 1) * f.iw);
+  const yOf = v => f.m.t + f.ih - (v - lo) / (hi - lo) * f.ih;
+  xLabels(f, xs, xOf, opts.every ?? (f.iw < 420 ? 4 : 2));
+  series.forEach(s => {
+    const pts = s.values.map((v, i) => v == null ? null : [xOf(i), yOf(v)]).filter(Boolean);
+    el("path", { d: "M" + pts.map(p => p.join(",")).join("L"), fill: "none", stroke: s.color, "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round" }, f.s);
+    if (opts.endLabels) {
+      const [x, y] = pts[pts.length - 1];
+      el("text", { class: "lbl dim", x: x + 6, y: y + 4 }, f.s).textContent = s.name;
+    }
+  });
+  const xh = el("line", { class: "xhair", y1: f.m.t, y2: f.m.t + f.ih, opacity: 0 }, f.s);
+  const dots = series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: C("--bg"), "stroke-width": 2, opacity: 0 }, f.s));
+  const hit = el("rect", { class: "hit", x: f.m.l, y: f.m.t, width: f.iw, height: f.ih }, f.s);
+  hit.onmousemove = e => {
+    const r = f.s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - f.m.l) / f.iw * (n - 1))));
+    xh.setAttribute("x1", xOf(i)); xh.setAttribute("x2", xOf(i)); xh.setAttribute("opacity", 1);
+    let rows = "";
+    series.forEach((s, k) => {
+      const v = s.values[i];
+      if (v == null) { dots[k].setAttribute("opacity", 0); return; }
+      dots[k].setAttribute("cx", xOf(i)); dots[k].setAttribute("cy", yOf(v)); dots[k].setAttribute("opacity", 1);
+      rows += `${sw(s.color)}${s.name}: ${yFmt(v, true)}<br>`;
+    });
+    showTip(e, `<b>${tipTitle(i)}</b>${rows}`);
+  };
+  hit.onmouseleave = () => { xh.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); hideTip(); };
+}
+
+const legend = (id, items) => { document.getElementById(id).innerHTML =
+  items.map(([name, color]) => `<span>${sw(color)}${name}</span>`).join(""); };
+
+function arpu() {
+  const M = D.monthly, s1 = C("--s1"), s2 = C("--s2");
+  legend("l-arpu", [[T.arpu, s1], [T.aov, s2]]);
+  lineChart("c-arpu", 260, M.map(d => monthLabel(d.month)),
+    [{ name: T.arpu, values: M.map(d => d.arpu), color: s1 }, { name: T.aov, values: M.map(d => d.aov), color: s2 }],
+    (v, full) => full ? money(v, 2) : num(v), i => monthLabel(M[i].month), { min: 0, max: 200, every: 6 });
+}
+
+function heatmap() {
+  const hm = document.getElementById("hm");
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const [x, y] = [p(a), p(b)]; return x.map((c, i) => Math.round(c + (y[i] - c) * t)); };
+  const max = Math.max(...D.cohorts.flatMap(c => c.v.filter(v => v != null)));
+  document.getElementById("hmMax").textContent = pct(max, 2);
+  const lo = C("--ramp-lo"), hi = C("--ramp-hi");
+  let html = `<div class="cl"></div>` + Array.from({ length: 12 }, (_, i) => `<div class="cl">${i + 1}</div>`).join("");
+  D.cohorts.forEach((c, ci) => {
+    html += `<div class="rl">${monthLabel(c.c)}</div>`;
+    c.v.forEach((v, i) => {
+      if (v == null) { html += `<div></div>`; return; }
+      const [r, g, b] = mix(lo, hi, Math.sqrt(v / max));
+      const ink = (0.2126 * r + 0.7152 * g + 0.0722 * b) > 150 ? "#120d2e" : "#f1efff";
+      html += `<div class="cell" data-c="${ci}" data-m="${i}" style="background:rgb(${r},${g},${b});color:${ink}">${num(v * 100, 1)}</div>`;
+    });
+  });
+  hm.innerHTML = html;
+  hm.onmousemove = e => {
+    const cell = e.target.closest(".cell"); if (!cell) return hideTip();
+    const c = D.cohorts[cell.dataset.c], m = +cell.dataset.m;
+    showTip(e, `<b>${fill(T.hm_tip, { c: monthLabel(c.c), m: m + 1 })}</b>${pct(c.v[m], 2)} · ${num(Math.round(c.v[m] * c.n))} ${T.u_of} ${num(c.n)}`);
+  };
+  hm.onmouseleave = hideTip;
+}
+
+function funnel() {
+  const host = document.getElementById("c-fun"), F = D.funnel;
+  const rowH = 38, labW = Math.min(150, host.clientWidth * .38);
+  const f = frame(host, F.length * rowH, { t: 0, r: 64, b: 0, l: labW });
+  const first = F[0].n, g = el("g", {}, f.s);
+  F.forEach((s, i) => {
+    const y = i * rowH + 7, w = Math.max(3, s.n / first * f.iw), last = i === F.length - 1;
+    el("text", { class: "lbl dim", x: labW - 10, y: y + 17, "text-anchor": "end" }, g).textContent = T.steps[i];
+    const p = el("path", { class: "mark", d: hBarPath(labW, y, w, 24, 6), fill: last ? C("--s2") : C("--s1") }, g);
+    el("text", { class: "lbl", x: labW + w + 8, y: y + 17 }, g).textContent = num(s.n);
+    const hit = el("rect", { class: "hit", x: 0, y: i * rowH, width: f.w, height: rowH }, g);
+    hit.onmousemove = e => { g.classList.add("dimmed"); p.classList.add("on");
+      showTip(e, `<b>${T.steps[i]}</b>${num(s.n)} ${T.u_orders}<br>${pct(s.n / first, 1)} ${T.u_from_start}` +
+        (i ? `<br>${pct(s.p, 1)} ${T.u_from_prev}` : "")); };
+    hit.onmouseleave = () => { g.classList.remove("dimmed"); p.classList.remove("on"); hideTip(); };
+  });
+}
+
+function ltv() {
+  const L = D.ltv, n = 13;
+  const ramp = ["#5f69d6", "#7480f2", "#8f99ff", "#adb5ff", "#cfd4ff"];
+  const series = L.map((c, k) => ({ name: monthLabel(c.c), values: c.v.slice(0, n), color: ramp[k % ramp.length] }));
+  lineChart("c-ltv", 220, Array.from({ length: n }, (_, i) => String(i)), series,
+    (v, full) => full ? money(v, 2) : money(v), i => fill(T.ltv_tip, { m: i }),
+    { min: 140, max: 200, ticks: 3, every: 2, r: 58, endLabels: true });
+}
+
+function delivery() {
+  const host = document.getElementById("c-del"), B = D.delivery;
+  const f = frame(host, 260, { t: 24, r: 8, b: 44, l: 44 });
+  yAxis(f, 0, 1, 4, v => pct(v, 0));
+  const step = f.iw / B.length, bw = Math.min(64, step * .56), g = el("g", {}, f.s);
+  B.forEach((d, i) => {
+    const h = d.bad * f.ih, x = f.m.l + i * step + (step - bw) / 2, late = i >= 2;
+    const p = el("path", { class: "mark", d: barPath(x, f.m.t + f.ih - h, bw, h, 4), fill: late ? C("--s2") : C("--neutral") }, g);
+    el("text", { class: "lbl", x: x + bw / 2, y: f.m.t + f.ih - h - 8, "text-anchor": "middle" }, g).textContent = pct(d.bad, 0);
+    const words = T.del_b[i].split(" "), half = Math.ceil(words.length / 2);
+    const lines = T.del_b[i].length <= 10 || words.length < 2 ? [T.del_b[i]] : [words.slice(0, half).join(" "), words.slice(half).join(" ")];
+    lines.forEach((line, k) =>
+      el("text", { class: "lbl dim", x: x + bw / 2, y: f.h - 26 + k * 14, "text-anchor": "middle", "font-size": 11.5 }, g).textContent = line);
+    const hit = el("rect", { class: "hit", x: f.m.l + i * step, y: 0, width: step, height: f.h }, g);
+    hit.onmousemove = e => { g.classList.add("dimmed"); p.classList.add("on");
+      showTip(e, `<b>${T.del_b[i]}</b>${pct(d.bad, 1)} ${T.u_bad}<br>${num(d.orders)} ${T.u_orders}<br>${T.u_score}: ${num(d.score, 2)}`); };
+    hit.onmouseleave = () => { g.classList.remove("dimmed"); p.classList.remove("on"); hideTip(); };
+  });
+}
+
+function abDaily() {
+  const A = D.ab_daily, n1 = C("--neutral"), s1 = C("--s1");
+  legend("l-day", [[T.ctrl, n1], [T.trt, s1]]);
+  lineChart("c-day", 260, A.map(d => d.day.slice(5).replace("-", ".")),
+    [{ name: T.ctrl, values: A.map(d => d.c), color: n1 }, { name: T.trt, values: A.map(d => d.t), color: s1 }],
+    (v, full) => pct(v, full ? 2 : 0), i => new Date(A[i].day).toLocaleDateString(LOC, { day: "numeric", month: "long" }),
+    { min: .10, max: .14, ticks: 4, every: 4, l: 44 });
+}
+
+function forest() {
+  const host = document.getElementById("c-ci"), R = D.ab_ci;
+  const rowH = 56, labW = 74;
+  const f = frame(host, R.length * rowH + 30, { t: 6, r: 12, b: 26, l: labW });
+  const lo = -2, hi = 1.2, xOf = v => f.m.l + (v - lo) / (hi - lo) * f.iw;
+  const g = el("g", { class: "ax" }, f.s);
+  for (let v = -2; v <= 1; v += 0.5) {
+    el("line", { class: "g", x1: xOf(v), x2: xOf(v), y1: f.m.t, y2: f.m.t + f.ih }, g);
+    el("text", { x: xOf(v), y: f.h - 6, "text-anchor": "middle" }, g).textContent = (v > 0 ? "+" : "") + num(v, 1);
+  }
+  el("line", { x1: xOf(0), x2: xOf(0), y1: f.m.t, y2: f.m.t + f.ih, stroke: C("--ink"), "stroke-dasharray": "4 3" }, f.s);
+  R.forEach((r, i) => {
+    const y = f.m.t + i * rowH + rowH / 2, main = i === 0, col = main ? C("--s1") : C("--ink-2");
+    el("text", { class: main ? "lbl" : "lbl dim", x: labW - 12, y: y + 4, "text-anchor": "end" }, f.s).textContent = r.name || T.ab_all;
+    el("line", { x1: xOf(r.lo), x2: xOf(r.hi), y1: y, y2: y, stroke: col, "stroke-width": main ? 4 : 2.5, "stroke-linecap": "round" }, f.s);
+    el("circle", { cx: xOf(r.d), cy: y, r: main ? 7 : 5.5, fill: col, stroke: C("--bg"), "stroke-width": 2 }, f.s);
+    const hit = el("rect", { class: "hit", x: 0, y: y - rowH / 2, width: f.w, height: rowH }, f.s);
+    hit.onmousemove = e => showTip(e, `<b>${r.name || T.ab_all}</b>${T.u_diff}: ${num(r.d, 2)} ${T.pp}<br>95% CI: ${num(r.lo, 2)} … ${num(r.hi, 2)}<br>p = ${num(r.p, 2)}` +
+      (r.p_holm != null ? ` · Holm p = ${num(r.p_holm, 2)}` : "") + (r.users ? `<br>${num(r.users)} ${T.u_users}` : ""));
+    hit.onmouseleave = hideTip;
+  });
+}
+
+/* tabs */
+const TABS = [["overview", [revenue, arpu]], ["retention", [heatmap, funnel, ltv]], ["ab", [delivery, abDaily, forest]]];
+const tabs = document.getElementById("tabs");
+tabs.innerHTML = TABS.map(([id], i) =>
+  `<button role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="false" tabindex="-1">${T.tabs[i]}</button>`).join("");
+let active = null;
+const draw = () => TABS.find(([id]) => id === active)[1].forEach(fn => fn());
+const open = (id, push) => {
+  if (!TABS.some(([t]) => t === id)) id = "overview";
+  active = id;
+  TABS.forEach(([t]) => {
+    const b = document.getElementById("t-" + t), on = t === id;
+    b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1;
+    document.getElementById("p-" + t).hidden = !on;
+  });
+  if (push) history.replaceState(null, "", "#" + id);
+  draw();
+};
+tabs.onclick = e => { const b = e.target.closest("button"); if (b) open(b.id.slice(2), true); };
+tabs.onkeydown = e => {
+  if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const i = TABS.findIndex(([t]) => t === active), j = (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+  open(TABS[j][0], true); document.getElementById("t-" + TABS[j][0]).focus();
+};
+document.querySelectorAll(".lang a").forEach(a => a.addEventListener("click", () => { a.href = a.getAttribute("href").split("#")[0] + location.hash; }));
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(draw, 120); });
+const start = () => open(location.hash.slice(1), false);
+document.fonts && document.fonts.ready ? document.fonts.ready.then(start) : start();
+})();
+</script>
+</body>
+</html>

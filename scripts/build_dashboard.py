@@ -2,7 +2,7 @@
 
 Outputs:
   reports/charts/en/*.png, reports/charts/ru/*.png
-  reports/dashboard.html (EN), reports/dashboard.ru.html (RU)
+  reports/dashboard.html (EN), reports/dashboard.ru.html (RU) from scripts/dashboard_template.html
 """
 from pathlib import Path
 import base64
@@ -238,68 +238,218 @@ class Builder:
         return res
 
 
-HTML = {
-    "en": dict(
-        title="Product analytics: e-commerce case study",
-        sub="Public Olist marketplace data (Brazil, 2017–2018) and a public landing-page A/B test. "
-            "SQL in DuckDB, statistics in Python.",
-        tiles=["Orders analysed", "Month-1 retention", "Bad reviews: late vs on time",
-               "Monthly ARPU", "A/B lift, new page"],
-        vs="vs", s1="1. Retention: buyers almost never return",
-        p1="On average only {m1} of buyers order again in the month after their first purchase, "
-           "and the curve stays near zero after that. Growth relies on acquisition; repeat purchase "
-           "is the main growth lever.",
-        s2="2. Order funnel",
-        p2="Operations lose almost nothing ({deliv} of orders are delivered). The gap is at the end: "
-           "many customers are satisfied, yet only {rep} of them buy again.",
-        s3="3. LTV by cohort",
-        p3="LTV is essentially the first order value and adds only 1–3% over a year. Acquisition "
-           "payback should be judged on the first order until retention mechanics exist.",
-        s4="4. Monthly revenue and ARPU",
-        s5="5. Hypothesis: late delivery hurts ratings",
-        p5="When delivery is late, {late} of reviews are 1–2★ versus {ontime} for on-time orders "
-           "(χ² = {chi2}, p &lt; 0.001). This is correlation, not proven causation: remote regions and "
-           "bulky items are late more often. Next step: an A/B test of honest delivery dates or a "
-           "proactive delay notification.",
-        s6="6. A/B test of a new landing page",
-        p6="{n} users after cleaning, no SRM (p = {srm}). Conversion: control {c}, treatment {t}, "
-           "difference {d} pp (95% CI {lo} to {hi}), p = {p}. MDE at this sample size ≈ {mde} relative. "
-           "Decision: do not ship the new page. Details in <code>ab/memo.md</code>.",
-        foot="Code and SQL: github.com/daniilganiev/product-analytics",
-        other='<a href="dashboard.ru.html">Русская версия</a>'),
-    "ru": dict(
-        title="Продуктовая аналитика e-commerce",
-        sub="Публичный датасет маркетплейса Olist (Бразилия, 2017–2018) и публичный A/B-тест посадочной "
-            "страницы. SQL в DuckDB, статистика в Python.",
-        tiles=["Заказов в анализе", "Retention 1-го месяца", "Плохие отзывы: опоздание / в срок",
-               "ARPU в месяц", "A/B: lift новой страницы"],
-        vs="против", s1="1. Retention: покупатели почти не возвращаются",
-        p1="В среднем только {m1} покупателей заказывают снова в первый месяц после покупки, дальше "
-           "кривая лежит около нуля. Рост держится на привлечении; главная точка роста — повторные покупки.",
-        s2="2. Воронка заказа",
-        p2="Операционные шаги проходят почти без потерь (доставлено {deliv} заказов). Провал в конце: "
-           "довольных клиентов много, но повторно покупают лишь {rep} из них.",
-        s3="3. LTV по когортам",
-        p3="LTV почти равен первому чеку и за год прибавляет 1–3%. Окупаемость привлечения нужно "
-           "считать по первому заказу, пока нет механик возврата.",
-        s4="4. Выручка и ARPU по месяцам",
-        s5="5. Гипотеза: опоздание доставки бьёт по оценке",
-        p5="При опоздании доля отзывов 1–2★ {late} против {ontime} у заказов в срок "
-           "(χ² = {chi2}, p &lt; 0,001). Это корреляция, а не доказанная причина: опаздывают чаще "
-           "дальние регионы и крупные товары. Следующий шаг — A/B-тест честной даты доставки или "
-           "уведомления об опоздании.",
-        s6="6. A/B-тест новой посадочной страницы",
-        p6="{n} пользователей после очистки, SRM нет (p = {srm}). Конверсия: control {c}, treatment {t}, "
-           "разница {d} п.п. (95% ДИ от {lo} до {hi}), p = {p}. MDE при таком объёме ≈ {mde} "
-           "относительного прироста. Решение: новую страницу не выкатывать. Подробности в "
-           "<code>ab/memo.md</code>.",
-        foot="Код и SQL: github.com/daniilganiev/product-analytics",
-        other='<a href="dashboard.html">English version</a>'),
+REPO = "https://github.com/daniilganiev/product-analytics"
+
+I18N = {
+    "ru": {
+        "title": "Продуктовая аналитика e-commerce: Olist и A/B-тест",
+        "desc": "Когортный retention, воронка, LTV и разбор A/B-теста на публичных данных. SQL, Python, статистика.",
+        "brand": "Продуктовая аналитика e-commerce",
+        "h1": "Маркетплейс растёт за счёт новых покупателей, а старые не возвращаются",
+        "lead": "99 тысяч заказов маркетплейса Olist (Бразилия, 2017–2018) и A/B-тест посадочной страницы "
+                "на 290 тысяч пользователей. SQL в DuckDB, статистика в Python.",
+        "hero_cap": "покупателей возвращаются через месяц после первой покупки",
+        "kpis": [["{orders}", "заказов, {buyers} покупателей"],
+                 ["{rep}", "довольных клиентов покупают повторно"],
+                 ["{late} / {ontime}", "плохих отзывов при опоздании и в срок"],
+                 ["{lift}", "lift новой страницы, p = {p}: не выкатываем"]],
+        "tabs": ["Обзор", "Удержание", "Гипотезы и A/B"],
+        "rev_t": "Выручка растёт за счёт новых покупателей",
+        "rev_s": "Выручка по месяцам, R$",
+        "rev_n": "В каждом месяце <b>{new_share}</b> покупателей — новые. Рост держится на привлечении, "
+                 "а не на возвратах.",
+        "arpu_t": "ARPU и средний чек стоят на месте",
+        "arpu_s": "Выручка на покупателя и на заказ по месяцам, R$",
+        "arpu_n": "ARPU в среднем <b>{arpu}</b> и почти совпадает со средним чеком: покупатель делает один заказ в месяц и не возвращается.",
+        "arpu": "ARPU", "aov": "Средний чек",
+        "ret_t": "Когортный retention: почти никто не возвращается",
+        "ret_s": "Доля покупателей когорты, сделавших заказ через N месяцев после первого, %",
+        "ret_x": "Месяцев после первой покупки",
+        "ret_n": "В среднем <b>{m1}</b> покупателей заказывают снова в первый месяц, дальше кривая лежит около нуля. "
+                 "Главная точка роста — повторные покупки.",
+        "hm_tip": "Когорта {c}, месяц {m}",
+        "fun_t": "Воронка заказа",
+        "fun_s": "Заказы на каждом шаге",
+        "fun_n": "Операционка почти без потерь: доставлено <b>{deliv}</b> заказов. Провал в конце — повторно покупают "
+                 "<b>{rep}</b> довольных клиентов.",
+        "steps": ["Заказ оформлен", "Оплата подтверждена", "Передан в доставку", "Доставлен", "Отзыв 4–5★",
+                  "Повторная покупка"],
+        "ltv_t": "Накопительный LTV почти не растёт после первого заказа",
+        "ltv_s": "Выручка на покупателя когорты, R$, по месяцам после первой покупки",
+        "ltv_n": "За год LTV прибавляет 1–3% к первому чеку. Окупаемость привлечения считаем по первому заказу, "
+                 "пока нет механик возврата.",
+        "ltv_tip": "Месяц {m} после первой покупки",
+        "del_t": "Опоздание доставки в разы повышает долю плохих отзывов",
+        "del_s": "Доля отзывов 1–2★ по дате доставки относительно обещанной",
+        "del_n": "<b>{late}</b> плохих отзывов при опоздании против <b>{ontime}</b> в срок (χ² = {chi2}, p &lt; 0,001). "
+                 "Это корреляция: опаздывают чаще дальние регионы и крупные товары. Причинность проверять A/B-тестом "
+                 "честной даты доставки.",
+        "del_b": ["Раньше на 7+ дней", "В срок", "Опоздание 1–7 дней", "Опоздание 8+ дней"],
+        "day_t": "Конверсия по дням: группы идут вровень",
+        "day_s": "Доля пользователей, совершивших покупку",
+        "day_n": "Линии переплетаются весь тест, эффекта новизны или привыкания не видно.",
+        "ctrl": "Control, старая страница", "trt": "Treatment, новая страница",
+        "ci_t": "Разница treatment − control с 95% ДИ",
+        "ci_s": "Процентные пункты, по всем пользователям и по странам",
+        "ci_n": "Все интервалы пересекают ноль, по странам эффекта нет и после поправки Холма.",
+        "ab_all": "Все",
+        "dec_t": "Решение по A/B-тесту",
+        "dec_v": "Не выкатываем",
+        "facts": [["Пользователей", "{n_ab} после очистки, SRM нет (p = {srm})"],
+                  ["Конверсия", "{cr_c} → {cr_t}"],
+                  ["Разница", "{diff} п.п., 95% ДИ [{lo}; {hi}]"],
+                  ["Lift", "{lift}, бутстрэп-ДИ [{blo}; {bhi}]"],
+                  ["z-тест", "p = {p}"],
+                  ["MDE", "{mde} относительного прироста"],
+                  ["P(новая лучше)", "{prob}"]],
+        "memo": "Меморандум с обоснованием",
+        "csv": "Данные графика (CSV)", "json": "Результаты теста (JSON)",
+        "foot": "Публичные данные: Olist (CC BY-NC-SA 4.0), учебный A/B-датасет Udacity. Код и SQL:",
+        "u_orders": "заказов", "u_new": "покупателей — новые", "u_of": "из", "u_from_start": "от начала",
+        "u_from_prev": "от прошлого шага", "u_bad": "отзывов 1–2★", "u_score": "Средняя оценка",
+        "u_diff": "Разница", "pp": "п.п.", "u_users": "пользователей",
+    },
+    "en": {
+        "title": "Product analytics: Olist e-commerce and an A/B test",
+        "desc": "Cohort retention, funnel, LTV and an end-to-end A/B test analysis on public data. SQL, Python, statistics.",
+        "brand": "E-commerce product analytics",
+        "h1": "The marketplace grows on new buyers, and almost nobody comes back",
+        "lead": "99k orders from the Olist marketplace (Brazil, 2017–2018) and a landing-page A/B test on "
+                "290k users. SQL in DuckDB, statistics in Python.",
+        "hero_cap": "of buyers order again in the month after their first purchase",
+        "kpis": [["{orders}", "orders from {buyers} buyers"],
+                 ["{rep}", "of satisfied customers buy again"],
+                 ["{late} / {ontime}", "bad reviews when late vs on time"],
+                 ["{lift}", "new page lift, p = {p}: do not ship"]],
+        "tabs": ["Overview", "Retention", "Hypotheses & A/B"],
+        "rev_t": "Revenue grows with new buyers",
+        "rev_s": "Monthly revenue, R$",
+        "rev_n": "Every month <b>{new_share}</b> of buyers are new. Growth comes from acquisition, not from returning customers.",
+        "arpu_t": "ARPU and average order value stay flat",
+        "arpu_s": "Revenue per buyer and per order by month, R$",
+        "arpu_n": "ARPU averages <b>{arpu}</b> and nearly equals AOV: a buyer places one order and does not come back.",
+        "arpu": "ARPU", "aov": "Average order value",
+        "ret_t": "Cohort retention: almost nobody comes back",
+        "ret_s": "% of cohort buyers who ordered again N months after the first purchase",
+        "ret_x": "Months since first purchase",
+        "ret_n": "On average only <b>{m1}</b> of buyers order again in month one, and the curve stays near zero after that. "
+                 "Repeat purchase is the main growth lever.",
+        "hm_tip": "Cohort {c}, month {m}",
+        "fun_t": "Order funnel",
+        "fun_s": "Orders at each step",
+        "fun_n": "Operations lose almost nothing: <b>{deliv}</b> of orders are delivered. The gap is at the end: only "
+                 "<b>{rep}</b> of satisfied customers buy again.",
+        "steps": ["Order placed", "Payment approved", "Shipped", "Delivered", "Review 4–5★", "Repeat purchase"],
+        "ltv_t": "Cumulative LTV barely grows after the first order",
+        "ltv_s": "Revenue per cohort buyer, R$, by months since first purchase",
+        "ltv_n": "LTV adds only 1–3% to the first order over a year. Judge acquisition payback on the first order "
+                 "until retention mechanics exist.",
+        "ltv_tip": "Month {m} after first purchase",
+        "del_t": "Late delivery multiplies bad reviews",
+        "del_s": "Share of 1–2★ reviews by delivery vs promised date",
+        "del_n": "<b>{late}</b> bad reviews when late vs <b>{ontime}</b> on time (χ² = {chi2}, p &lt; 0.001). "
+                 "This is correlation: remote regions and bulky items are late more often. Causality needs an A/B "
+                 "test of honest delivery dates.",
+        "del_b": ["7+ days early", "On time", "1–7 days late", "8+ days late"],
+        "day_t": "Daily conversion: groups move together",
+        "day_s": "Share of users who purchased",
+        "day_n": "The lines cross throughout the test, with no novelty or change-aversion effect.",
+        "ctrl": "Control, old page", "trt": "Treatment, new page",
+        "ci_t": "Treatment − control with 95% CI",
+        "ci_s": "Percentage points, all users and by country",
+        "ci_n": "Every interval crosses zero; no country shows an effect after Holm correction.",
+        "ab_all": "All",
+        "dec_t": "A/B test decision",
+        "dec_v": "Do not ship",
+        "facts": [["Users", "{n_ab} after cleaning, no SRM (p = {srm})"],
+                  ["Conversion", "{cr_c} → {cr_t}"],
+                  ["Difference", "{diff} pp, 95% CI [{lo}; {hi}]"],
+                  ["Lift", "{lift}, bootstrap CI [{blo}; {bhi}]"],
+                  ["z-test", "p = {p}"],
+                  ["MDE", "{mde} relative"],
+                  ["P(new is better)", "{prob}"]],
+        "memo": "Decision memo",
+        "csv": "Chart data (CSV)", "json": "Test results (JSON)",
+        "foot": "Public data: Olist (CC BY-NC-SA 4.0), Udacity A/B test dataset. Code and SQL:",
+        "u_orders": "orders", "u_new": "of buyers are new", "u_of": "of", "u_from_start": "of all orders",
+        "u_from_prev": "of previous step", "u_bad": "1–2★ reviews", "u_score": "Average score",
+        "u_diff": "Difference", "pp": "pp", "u_users": "users",
+    },
 }
 
 
-def pct(x, d=1):
-    return f"{x*100:.{d}f}%"
+def dashboard_data(lang: str, dt: dict, ab: dict) -> dict:
+    ru = lang == "ru"
+    sp = lambda n: f"{n:,}".replace(",", " " if ru else ",")
+    dec = (lambda s: s.replace(".", ",").replace("-", "−")) if ru else (lambda s: s.replace("-", "−"))
+    pc = lambda x, d=1: dec(f"{x * 100:.{d}f}%")
+
+    kpi = pd.read_csv(REP / "04_monthly_kpi.csv")
+    ret = pd.read_csv(REP / "01_cohort_retention.csv")
+    fun = pd.read_csv(REP / "02_order_funnel.csv")
+    ltv = pd.read_csv(REP / "03_ltv_arpu.csv")
+    dlv = pd.read_csv(REP / "05_delivery_vs_review.csv")
+    day = pd.read_csv(REP / "ab_by_day.csv")
+
+    m1 = ret[ret.month_n == 1]
+    m1_avg = m1.active_users.sum() / m1.cohort_users.sum()
+    cohorts = []
+    for c, g in ret[(ret.month_n >= 1) & (ret.month_n <= 12)].groupby("cohort_month"):
+        v = dict(zip(g.month_n, g.retention))
+        cohorts.append({"c": c[:7], "n": int(g.cohort_users.iloc[0]), "v": [v.get(m) for m in range(1, 13)]})
+    picks = ["2017-01-01", "2017-04-01", "2017-07-01", "2017-10-01", "2018-01-01"]
+    ltv_rows = [{"c": c[:7], "v": ltv[ltv.cohort_month == c].sort_values("month_n").cum_ltv.round(2).tolist()}
+                for c in picks]
+    z = ab["ztest"]
+    ci = [{"name": None, "d": z["diff_abs"] * 100, "lo": z["ci95_abs"][0] * 100, "hi": z["ci95_abs"][1] * 100,
+           "p": z["p_value"]}]
+    ci += [{"name": r["country"], "users": r["users"], "d": r["diff_abs"] * 100, "lo": r["ci95_abs"][0] * 100,
+            "hi": r["ci95_abs"][1] * 100, "p": r["p_value"], "p_holm": r["p_holm"]} for r in ab["by_country"]]
+    buyers = pd.read_csv(ROOT / "datalens" / "orders.csv", usecols=["user_id"]).user_id.nunique()
+    new_min = kpi.new_share[kpi.month >= "2017-02-01"].min()  # January 2017 is the first month, all buyers new
+    boot = ab["bootstrap"]["lift_ci95"]
+    fmt = {
+        "orders": sp(int(fun.loc[0, "orders"])), "buyers": sp(int(buyers)),
+        "rep": pc(fun.loc[5, "orders"] / fun.loc[4, "orders"]),
+        "late": pc(dt["bad_share_late"], 0), "ontime": pc(dt["bad_share_on_time"], 0), "chi2": sp(int(dt["chi2"])),
+        "lift": dec(f"{z['lift_rel'] * 100:+.1f}%"), "p": dec(f"{z['p_value']:.2f}"),
+        "n_ab": sp(ab["cleaning"]["clean_rows"]), "srm": dec(f"{ab['srm']['p_value']:.2f}"),
+        "cr_c": pc(z["cr_control"], 2), "cr_t": pc(z["cr_treatment"], 2),
+        "diff": dec(f"{z['diff_abs'] * 100:+.2f}"), "lo": dec(f"{z['ci95_abs'][0] * 100:+.2f}"),
+        "hi": dec(f"{z['ci95_abs'][1] * 100:+.2f}"), "blo": dec(f"{boot[0] * 100:+.1f}%"),
+        "bhi": dec(f"{boot[1] * 100:+.1f}%"), "mde": pc(ab["mde"]["mde_rel"]),
+        "prob": pc(ab["bootstrap"]["prob_treatment_better"], 0), "m1": pc(m1_avg, 2),
+        "deliv": pc(fun.loc[3, "conv_from_start"]), "arpu": f"R$ {kpi.arpu.mean():.0f}",
+        "new_share": ("не менее " if ru else "at least ") + pc(new_min, 0),
+    }
+    return {
+        "m1": m1_avg, "fmt": fmt,
+        "monthly": [{"month": r.month[:7], "revenue": r.revenue, "orders": int(r.orders), "new_share": r.new_share,
+                     "arpu": r.arpu, "aov": r.aov} for r in kpi.itertuples()],
+        "cohorts": cohorts,
+        "funnel": [{"n": int(r.orders), "p": float(r.conv_from_prev) if r.conv_from_prev == r.conv_from_prev else 1.0}
+                   for r in fun.itertuples()],
+        "ltv": ltv_rows,
+        "delivery": [{"bad": r.share_bad_reviews, "orders": int(r.orders), "score": r.avg_score} for r in dlv.itertuples()],
+        "ab_daily": [{"day": r.day, "c": r.control, "t": r.treatment} for r in day.itertuples()],
+        "ab_ci": ci,
+    }
+
+
+def build_html(lang: str, dt: dict, ab: dict) -> None:
+    t = I18N[lang]
+    data = dashboard_data(lang, dt, ab)
+    other = "dashboard.html" if lang == "ru" else "dashboard.ru.html"
+    switch = ('<span aria-current="true">RU</span><a href="{o}" hreflang="en">EN</a>' if lang == "ru"
+              else '<a href="{o}" hreflang="ru">RU</a><span aria-current="true">EN</span>').format(o=other)
+    tpl = (ROOT / "scripts" / "dashboard_template.html").read_text(encoding="utf-8")
+    html = (tpl.replace("__LANG__", lang).replace("__TITLE__", t["title"]).replace("__DESC__", t["desc"])
+            .replace("__BRAND__", t["brand"]).replace("__LANGSWITCH__", switch).replace("__REPO__", REPO)
+            .replace("__I18N__", json.dumps(t, ensure_ascii=False))
+            .replace("__DATA__", json.dumps(data, ensure_ascii=False)))
+    name = "dashboard.html" if lang == "en" else "dashboard.ru.html"
+    (REP / name).write_text(html, encoding="utf-8")
+    print(f"{name} built")
 
 
 def build(lang: str) -> None:
@@ -307,57 +457,10 @@ def build(lang: str) -> None:
     b.retention()
     b.funnel()
     b.ltv()
-    kdf = b.kpi()
+    b.kpi()
     dt = b.delivery()
     ab = b.ab()
-    h = HTML[lang]
-    fun = pd.read_csv(REP / "02_order_funnel.csv")
-    ret = pd.read_csv(REP / "01_cohort_retention.csv")
-    m1 = ret[ret.month_n == 1]
-    m1_avg = m1.active_users.sum() / m1.cohort_users.sum()
-    rep = fun.loc[5, "orders"] / fun.loc[4, "orders"]
-    z = ab["ztest"]
-    sp = lambda n: f"{n:,}".replace(",", " " if lang == "ru" else ",")
-    dec = (lambda s: s.replace(".", ",")) if lang == "ru" else (lambda s: s)
-    values = [sp(int(fun.loc[0, "orders"])), dec(pct(m1_avg, 2)),
-              f"{pct(dt['bad_share_late'], 0)} {h['vs']} {pct(dt['bad_share_on_time'], 0)}",
-              f"R$ {kdf.arpu.mean():.0f}", dec(f"{z['lift_rel']*100:+.1f}%") + dec(f" · p = {z['p_value']:.2f}")]
-    tiles = "".join(f'<div class="tile"><div class="v">{v}</div><div class="k">{k}</div></div>'
-                    for k, v in zip(h["tiles"], values))
-
-    def img(name):
-        return f'<figure><img alt="{name}" src="data:image/png;base64,{b.b64[name]}"></figure>'
-
-    body = f"""
-<header><div class="lang">{h['other']}</div><h1>{h['title']}</h1><p class="sub">{h['sub']}</p></header>
-<section class="tiles">{tiles}</section>
-<h2>{h['s1']}</h2>{img('cohort_retention')}<p>{dec(h['p1'].format(m1=pct(m1_avg, 2)))}</p>
-<h2>{h['s2']}</h2>{img('order_funnel')}<p>{dec(h['p2'].format(deliv=pct(fun.loc[3,'conv_from_start']), rep=pct(rep)))}</p>
-<h2>{h['s3']}</h2>{img('ltv_curves')}<p>{h['p3']}</p>
-<h2>{h['s4']}</h2>{img('monthly_kpi')}
-<h2>{h['s5']}</h2>{img('delivery_vs_review')}<p>{h['p5'].format(late=pct(dt['bad_share_late'],0), ontime=pct(dt['bad_share_on_time'],0), chi2=sp(int(dt['chi2'])))}</p>
-<h2>{h['s6']}</h2>{img('ab_by_day')}{img('ab_ci')}
-<p>{dec(h['p6'].format(n=sp(ab['cleaning']['clean_rows']), srm=ab['srm']['p_value'], c=pct(z['cr_control'],2), t=pct(z['cr_treatment'],2), d=f"{z['diff_abs']*100:+.2f}", lo=f"{z['ci95_abs'][0]*100:.2f}", hi=f"{z['ci95_abs'][1]*100:+.2f}", p=f"{z['p_value']:.2f}", mde=pct(ab['mde']['mde_rel'])))}</p>
-<footer>{h['foot']}</footer>"""
-    html = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">
-<title>{h['title']}</title><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-:root{{--ink:{INK};--ink2:{INK2};--line:{GRID};--accent:{BLUE}}}
-*{{box-sizing:border-box}}
-body{{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1000px;margin:0 auto;padding:40px 20px 64px;color:var(--ink);background:#fff;line-height:1.6}}
-header{{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:8px;position:relative}}
-.lang{{position:absolute;right:0;top:6px;font-size:14px}} a{{color:var(--accent)}}
-h1{{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}} .sub{{color:var(--ink2);margin:0;max-width:760px}}
-h2{{margin:48px 0 12px;font-size:20px}}
-.tiles{{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}}
-.tile{{border:1px solid var(--line);border-radius:12px;padding:16px}} .v{{font-size:22px;font-weight:700}} .k{{color:var(--ink2);font-size:13px;margin-top:4px;line-height:1.35}}
-figure{{margin:0 0 12px}} img{{width:100%;display:block;border:1px solid var(--line);border-radius:12px}}
-p{{max-width:820px}} code{{background:#f3f4f6;padding:1px 5px;border-radius:4px}}
-footer{{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink2);font-size:13px}}
-</style></head><body>{body}</body></html>"""
-    name = "dashboard.html" if lang == "en" else "dashboard.ru.html"
-    (REP / name).write_text(html, encoding="utf-8")
-    print(f"{name} built")
+    build_html(lang, dt, ab)
 
 
 if __name__ == "__main__":

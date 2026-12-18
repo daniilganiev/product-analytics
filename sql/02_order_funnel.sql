@@ -9,7 +9,7 @@ WITH r AS (
 repeat_flag AS (
     SELECT
         order_id,
-        LEAD(purchased_at) OVER (PARTITION BY user_id ORDER BY purchased_at) IS NOT NULL AS has_next_order
+        LEAD(purchased_at) OVER (PARTITION BY user_id ORDER BY purchased_at, order_id) IS NOT NULL AS has_next_order
     FROM fct_orders
 ),
 steps AS (

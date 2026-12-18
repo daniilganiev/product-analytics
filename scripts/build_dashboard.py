@@ -201,7 +201,7 @@ class Builder:
         return test
 
     def ab(self):
-        res = json.loads((REP / "ab_results.json").read_text())
+        res = json.loads((REP / "ab_results.json").read_text(encoding="utf-8"))
         daily = pd.read_csv(REP / "ab_by_day.csv", parse_dates=["day"])
         fig, ax = plt.subplots(figsize=(10, 4))
         ax.plot(daily.day, daily.control * 100, color=NEUTRAL, lw=2, marker="o", ms=4,

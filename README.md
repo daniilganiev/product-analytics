@@ -15,7 +15,7 @@ An end-to-end product analytics project on public data:
 
 📊 **Live dashboard:** [daniilganiev.github.io/product-analytics](https://daniilganiev.github.io/product-analytics/)
 
-- **DataLens:** BI-ready CSVs and a step-by-step guide for a Yandex DataLens dashboard are in [`datalens/`](datalens/README.md).
+- **DataLens:** BI-ready CSV extracts, metric definitions and dashboard layout for Yandex DataLens are in [`datalens/`](datalens/README.md).
 
 ## Key findings
 

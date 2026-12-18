@@ -19,7 +19,7 @@ cat AS (
 base AS (
     SELECT f.*,
            c.customer_state AS state,
-           ROW_NUMBER() OVER (PARTITION BY f.user_id ORDER BY f.purchased_at) AS order_n,
+           ROW_NUMBER() OVER (PARTITION BY f.user_id ORDER BY f.purchased_at, f.order_id) AS order_n,
            MIN(date_trunc('month', f.purchased_at)) OVER (PARTITION BY f.user_id) AS cohort_month
     FROM fct_orders f
     JOIN orders o USING (order_id)
@@ -61,16 +61,22 @@ ORDER BY order_date
 def main() -> None:
     con = duckdb.connect()
     con.execute(f"SET file_search_path='{ROOT}'")
-    con.execute((ROOT / "sql" / "00_load.sql").read_text())
+    con.execute((ROOT / "sql" / "00_load.sql").read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
     con.execute(f"COPY ({ORDERS}) TO '{OUT / 'orders.csv'}' (HEADER, DELIMITER ',')")
     con.execute(f"""COPY (SELECT * FROM read_csv_auto('{ROOT / 'reports' / '01_cohort_retention.csv'}'))
                    TO '{OUT / 'cohort_retention.csv'}' (HEADER, DELIMITER ',')""")
     con.execute(f"""COPY (
+        WITH raw AS (
+            SELECT *, row_number() OVER () AS rn
+            FROM read_csv_auto('{ROOT / 'data' / 'ab' / 'ab_data.csv'}')
+        )
         SELECT CAST(timestamp AS DATE) AS day, "group", landing_page, converted
-        FROM read_csv_auto('{ROOT / 'data' / 'ab' / 'ab_data.csv'}')
+        FROM raw
         WHERE ("group" = 'control' AND landing_page = 'old_page')
            OR ("group" = 'treatment' AND landing_page = 'new_page')
+        QUALIFY row_number() OVER (PARTITION BY user_id ORDER BY rn) = 1  -- same dedup as ab/ab_test.py
+        ORDER BY rn
     ) TO '{OUT / 'ab_test.csv'}' (HEADER, DELIMITER ',')""")
     con.execute(f"""COPY (SELECT * FROM read_csv_auto('{ROOT / 'reports' / '02_order_funnel.csv'}'))
                    TO '{OUT / 'funnel.csv'}' (HEADER, DELIMITER ',')""")

@@ -9,7 +9,7 @@ d AS (
         f.user_id,
         r.score,
         date_diff('day', f.estimated_at, f.delivered_at) AS days_late,
-        LEAD(f.purchased_at) OVER (PARTITION BY f.user_id ORDER BY f.purchased_at) IS NOT NULL AS came_back
+        LEAD(f.purchased_at) OVER (PARTITION BY f.user_id ORDER BY f.purchased_at, f.order_id) IS NOT NULL AS came_back
     FROM fct_orders f
     LEFT JOIN r USING (order_id)
     WHERE f.delivered_at IS NOT NULL

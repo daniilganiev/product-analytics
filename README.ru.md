@@ -14,7 +14,7 @@
 
 📊 **Дашборд:** [daniilganiev.github.io/product-analytics/reports/dashboard.ru.html](https://daniilganiev.github.io/product-analytics/reports/dashboard.ru.html)
 
-- **DataLens:** готовые CSV и пошаговая инструкция для дашборда в Yandex DataLens — в [`datalens/`](datalens/README.md).
+- **DataLens:** выгрузки CSV, формулы метрик и структура дашборда для Yandex DataLens — в [`datalens/`](datalens/README.md).
 
 ## Главные выводы
 

@@ -4,7 +4,7 @@ WITH ordered AS (
     SELECT
         user_id,
         purchased_at,
-        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY purchased_at) AS order_n
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY purchased_at, order_id) AS order_n
     FROM fct_orders
     WHERE order_status NOT IN ('canceled', 'unavailable')
 ),

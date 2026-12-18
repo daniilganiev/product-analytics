@@ -1,0 +1,93 @@
+{
+  "cleaning": {
+    "raw_rows": 294478,
+    "mismatched_rows": 3893,
+    "duplicate_users": 1,
+    "clean_rows": 290584
+  },
+  "srm": {
+    "control": 145274,
+    "treatment": 145310,
+    "chi2": 0.004,
+    "p_value": 0.9468,
+    "srm_detected": false
+  },
+  "mde": {
+    "baseline": 0.1204,
+    "mde_abs": 0.0034,
+    "mde_rel": 0.0283,
+    "n_per_group_for_1pct_lift": 1151908,
+    "n_per_group_for_2pct_lift": 289207,
+    "n_per_group_for_5pct_lift": 46859
+  },
+  "ztest": {
+    "cr_control": 0.12039,
+    "cr_treatment": 0.11881,
+    "diff_abs": -0.00158,
+    "ci95_abs": [
+      -0.00394,
+      0.00078
+    ],
+    "lift_rel": -0.0131,
+    "z": -1.311,
+    "p_value": 0.1899
+  },
+  "bootstrap": {
+    "lift_ci95": [
+      -0.0327,
+      0.007
+    ],
+    "prob_treatment_better": 0.09
+  },
+  "by_country": [
+    {
+      "country": "CA",
+      "users": 14499,
+      "cr_control": 0.11878,
+      "cr_treatment": 0.1119,
+      "diff_abs": -0.00688,
+      "ci95_abs": [
+        -0.01728,
+        0.00352
+      ],
+      "lift_rel": -0.0579,
+      "z": -1.297,
+      "p_value": 0.1947,
+      "p_holm": 0.3969
+    },
+    {
+      "country": "UK",
+      "users": 72466,
+      "cr_control": 0.12002,
+      "cr_treatment": 0.12117,
+      "diff_abs": 0.00115,
+      "ci95_abs": [
+        -0.00359,
+        0.00589
+      ],
+      "lift_rel": 0.0096,
+      "z": 0.475,
+      "p_value": 0.6349,
+      "p_holm": 0.6349
+    },
+    {
+      "country": "US",
+      "users": 203619,
+      "cr_control": 0.12063,
+      "cr_treatment": 0.11847,
+      "diff_abs": -0.00216,
+      "ci95_abs": [
+        -0.00498,
+        0.00065
+      ],
+      "lift_rel": -0.0179,
+      "z": -1.505,
+      "p_value": 0.1323,
+      "p_holm": 0.3969
+    }
+  ],
+  "period": [
+    "2017-01-02",
+    "2017-01-24"
+  ]
+}

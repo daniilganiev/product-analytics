@@ -1,0 +1,5 @@
+data/olist/
+data/ab/
+data/*.duckdb
+__pycache__/
+.venv/

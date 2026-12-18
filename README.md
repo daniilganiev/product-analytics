@@ -8,7 +8,7 @@
    z-тест, доверительные интервалы, бутстрэп, сегменты с поправкой на множественные сравнения
    и меморандум с решением.
 
-Дашборд: [`reports/dashboard.html`](reports/dashboard.html) (открывается в браузере без сервера).
+Дашборд: **[daniilganiev.github.io/product-analytics](https://daniilganiev.github.io/product-analytics/)** (исходник: [`reports/dashboard.html`](reports/dashboard.html)).
 
 ## Главные выводы
 

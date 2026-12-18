@@ -1,4 +1,4 @@
-"""Запускает SQL-запросы из sql/ в DuckDB и сохраняет результаты в reports/*.csv."""
+"""Runs the SQL in sql/ on DuckDB and saves results to reports/*.csv."""
 from pathlib import Path
 import duckdb
 

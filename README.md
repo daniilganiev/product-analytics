@@ -1,53 +1,76 @@
-# Продуктовая аналитика e-commerce: Olist + A/B-тест
+# Product Analytics: E-commerce Case Study
 
-Пет-проект по продуктовой аналитике на публичных данных. Два блока:
+**English** · [Русский](README.ru.md)
 
-1. **Анализ маркетплейса Olist** (≈99 тыс. заказов, 96 тыс. покупателей, 2017–2018): когортный retention,
-   воронка заказа, накопительный LTV, ARPU, проверка гипотезы «опоздание доставки → плохие отзывы».
-2. **Разбор A/B-теста посадочной страницы** (290 тыс. пользователей): очистка, SRM, MDE и мощность,
-   z-тест, доверительные интервалы, бутстрэп, сегменты с поправкой на множественные сравнения
-   и меморандум с решением.
+[![Dashboard](https://img.shields.io/badge/dashboard-live-257de0)](https://daniilganiev.github.io/product-analytics/)
+![SQL](https://img.shields.io/badge/SQL-DuckDB%20%7C%20PostgreSQL--compatible-4a4a4a)
+![Python](https://img.shields.io/badge/Python-pandas%20%C2%B7%20SciPy%20%C2%B7%20statsmodels-4a4a4a)
 
-Дашборд: **[daniilganiev.github.io/product-analytics](https://daniilganiev.github.io/product-analytics/)** (исходник: [`reports/dashboard.html`](reports/dashboard.html)).
+An end-to-end product analytics project on public data:
 
-## Главные выводы
+1. **Olist marketplace analysis** — ~99k orders, ~96k buyers (Brazil, 2017–2018): cohort retention, order funnel,
+   cumulative LTV, ARPU, and a tested hypothesis about delivery delays and review scores.
+2. **A/B test analysis** — 290k users on a landing-page experiment: data cleaning, SRM check, MDE and power,
+   z-test, confidence intervals, bootstrap, segment analysis with multiple-testing correction, and a decision memo.
 
-| Что | Цифра | Что это значит |
+📊 **Live dashboard:** [daniilganiev.github.io/product-analytics](https://daniilganiev.github.io/product-analytics/)
+
+## Key findings
+
+| Question | Result | So what |
 |---|---|---|
-| Retention первого месяца | ~0,5 % | Покупатели почти не возвращаются, рост держится на привлечении |
-| Повторная покупка у довольных клиентов | 3,4 % | Главная точка роста — механики возврата |
-| LTV за 12 месяцев | +1–3 % к первому чеку | Окупаемость привлечения считать по первому заказу |
-| Плохие отзывы (1–2★) при опоздании | 61 % против 9 % в срок | Сильная связь (χ², p < 0,001); причинность проверять A/B-тестом |
-| A/B новой страницы | lift −1,3 %, p = 0,19, MDE 2,8 % | Не выкатывать ([меморандум](ab/memo.md)) |
+| Do buyers come back? | Month-1 retention ≈ **0.5%** | Growth is pure acquisition; repeat purchase is the main lever |
+| Where does the funnel leak? | Only **3.4%** of satisfied customers buy again | Operations are fine (97% delivered); retention is the gap |
+| How much is a buyer worth? | 12-month LTV adds **1–3%** to the first order | Judge acquisition payback on the first order |
+| Does late delivery hurt? | **61%** of reviews are 1–2★ when late vs **9%** on time (χ², p < 0.001) | Strong association; causality needs an experiment |
+| Ship the new landing page? | Lift **−1.3%**, p = 0.19, MDE 2.8% | **No.** See the [decision memo](ab/memo.md) |
 
-![Retention](reports/charts/cohort_retention.png)
-![Воронка](reports/charts/order_funnel.png)
-![Доставка и отзывы](reports/charts/delivery_vs_review.png)
-![A/B](reports/charts/ab_ci.png)
+## Charts
 
-## Что внутри
+![Cohort retention](reports/charts/en/cohort_retention.png)
+
+![Order funnel](reports/charts/en/order_funnel.png)
+
+![LTV curves](reports/charts/en/ltv_curves.png)
+
+![Delivery vs reviews](reports/charts/en/delivery_vs_review.png)
+
+![A/B confidence intervals](reports/charts/en/ab_ci.png)
+
+More charts (monthly KPIs, daily A/B conversion) are on the [dashboard](https://daniilganiev.github.io/product-analytics/).
+
+## What's inside
 
 ```
 sql/
-  00_load.sql               загрузка CSV и витрина fct_orders (покупатель = customer_unique_id)
-  01_cohort_retention.sql   когорты по месяцу первой покупки (ROW_NUMBER, date_diff)
-  02_order_funnel.sql       воронка заказа (FILTER, LEAD, FIRST_VALUE, LAG)
-  03_ltv_arpu.sql           накопительный LTV когорт (MIN OVER, rolling SUM OVER)
-  04_monthly_kpi.sql        выручка, ARPU, средний чек, доля новых, MoM (LAG), скользящая сумма за 3 мес.
-  05_delivery_vs_review.sql опоздание доставки против оценки и повторных покупок
+  00_load.sql               load CSVs, build fct_orders (buyer = customer_unique_id)
+  01_cohort_retention.sql   cohorts by first-purchase month (ROW_NUMBER, date_diff)
+  02_order_funnel.sql       post-purchase funnel (FILTER, LEAD, FIRST_VALUE, LAG)
+  03_ltv_arpu.sql           cumulative cohort LTV (MIN OVER, running SUM OVER)
+  04_monthly_kpi.sql        revenue, ARPU, AOV, new-buyer share, MoM (LAG), 3-month rolling sum
+  05_delivery_vs_review.sql delivery delay vs review score and repeat rate
 ab/
-  ab_test.py                весь разбор A/B-теста
-  memo.md                   меморандум с решением
+  ab_test.py                full A/B analysis
+  memo.md                   decision memo (RU)
 scripts/
-  download_data.sh          скачать данные
-  run_sql.py                прогнать SQL в DuckDB → reports/*.csv
-  build_dashboard.py        графики и reports/dashboard.html
+  download_data.sh          fetch the public datasets
+  run_sql.py                run SQL in DuckDB → reports/*.csv
+  build_dashboard.py        charts (EN + RU) and static dashboards
+reports/                    query results, charts, dashboards
 ```
 
-SQL написан для DuckDB, но использует стандартные CTE и оконные функции и переносится в PostgreSQL почти
-без правок (отличается только `date_diff`, в файле есть комментарий с аналогом).
+SQL uses standard CTEs and window functions and ports to PostgreSQL almost as-is
+(only `date_diff` differs; the alternative is noted in the file).
 
-## Как запустить
+## Methods at a glance
+
+- **Cohorts** by first-purchase month using `customer_unique_id` (Olist's `customer_id` is unique per order — a common trap that makes retention look like zero).
+- **LTV** = cumulative cohort revenue ÷ cohort size, via a running `SUM() OVER (PARTITION BY cohort ORDER BY month)`.
+- **A/B test:** remove users who saw the wrong page for their group; χ² SRM check; MDE at α = 0.05, power = 0.8;
+  two-proportion z-test with a 95% CI; bootstrap CI for relative lift; per-country tests with Holm correction;
+  daily conversion to check for novelty effects.
+
+## Run it
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -58,15 +81,16 @@ python ab/ab_test.py
 python scripts/build_dashboard.py
 ```
 
-## Ограничения
+## Limitations
 
-- В Olist нет событий сайта (просмотры, корзина), поэтому воронка пост-покупочная: от оформления до повторной покупки.
-- LTV считается по выручке (GMV), маржи в данных нет.
-- Связь доставки и отзывов — корреляция: опаздывают чаще дальние регионы и крупные товары. Повторные покупки
-  по корзинам доставки не сравниваются честно: у поздних заказов меньше времени, чтобы вернуться.
-- A/B-датасет учебный, в нём одна метрика (конверсия) и нет выручки для guardrail-метрик.
+- Olist has no site events (views, cart), so the funnel is post-purchase: from order placed to repeat purchase.
+- LTV is revenue-based (GMV); margin data is not available.
+- Delivery delay and reviews are correlated, not proven causal: remote regions and bulky items are late more often.
+- The A/B dataset is a teaching dataset with one metric (conversion) and no revenue for guardrail metrics.
 
-## Данные
+## Data
 
 - Olist: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
-- A/B-тест: учебный датасет Udacity «Analyze A/B Test Results» (`ab_data.csv`, `countries.csv`).
+- A/B test: Udacity "Analyze A/B Test Results" teaching dataset (`ab_data.csv`, `countries.csv`).
+
+Data files are not stored in the repo; `scripts/download_data.sh` fetches them.
